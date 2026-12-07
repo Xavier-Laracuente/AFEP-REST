@@ -1,0 +1,98 @@
+# CUDASOAintegrate on
+# twoAwayZ on
+# twoAwayY on
+# twoAwayX on
+
+# input system......
+structure	      05_rw_kkpkke_alchdual_bryanstruc_1_solv_ion.psf         
+coordinates     05_rw_kkpkke_alchdual_bryanstruc_1_solv_ion.pdb
+
+#..force field........................
+paratypecharmm	on
+parameters      /home/xlaracue/afeprest/params/par_all36m_prot.prm
+parameters      /home/xlaracue/afeprest/params/par_all36_lipid.prm
+parameters      /home/xlaracue/afeprest/params/par_all36_na.prm
+parameters      /home/xlaracue/afeprest/params/par_all36_carb.prm
+parameters      /home/xlaracue/afeprest/params/par_all36_cgenff.prm
+parameters      /home/xlaracue/afeprest/params/toppar_water_ions.str
+#parameters      toppar_all36_carb_glycopeptide.str
+
+exclude          scaled1-4
+oneFourScaling   1.0
+dielectric       1.0
+
+switching        on
+switchdist 	  8.0 
+cutoff		  12.0 
+pairlistdist	  13.5 
+margin		  0.0  
+stepspercycle	  20  # 10  # 20
+rigidBonds       all
+rigidTolerance   0.00001
+rigidIterations  100
+
+# Ewald EL..........................
+PME             on                
+PMETolerance    0.000001           
+PMEGridSizeX    64               
+PMEGridSizeY    64
+PMEGridSizeZ    84 
+
+#integrator ............
+timestep            1.0  # 2.0    # 1.0
+fullElectFrequency  4    # 2      #  4
+
+# NVT ..................
+langevin          on 
+langevinDamping   5
+#langevinTemp      500
+langevinHydrogen  off
+
+# NPT .............................
+useGroupPressure      yes #  for rigid bonds...
+useFlexibleCell       no
+useConstantArea       no
+
+langevinPiston        on
+langevinPistonTarget  1.01325 
+langevinPistonPeriod  200.
+langevinPistonDecay   100.
+# langevinPistonTemp    500
+
+# Solute scaling
+soluteScaling on
+soluteScalingAll on
+soluteScalingFile 05_rw_kkpkke_alchdual_bryanstruc_1_solv_ion.spt.pdb 
+soluteScalingCol B
+
+# periodic boundary conditions......
+# cellBasisVector1  65.098  0.0    0.0
+# cellBasisVector2   0.0   65.098  0.0
+# cellBasisVector3   0.0    0.0   65.098
+cellOrigin         0.0    0.0    0.0
+
+wrapAll off
+wrapWater on
+
+#......fep .............
+source               ../../Toolkit/fep.tcl
+
+alch                 on
+alchType             FEP
+alchFile             05_rw_kkpkke_alchdual_bryanstruc_1_solv_ion.fep
+alchCol              B
+#alchOutFile          frwd-01.fepout
+#alchOutFreq          20
+
+alchVdwLambdaEnd     1.0
+alchElecLambdaStart  0.5
+alchVdWShiftCoeff    4.0
+alchDecouple         off
+
+#......abf .............
+colvars              on
+colvarsConfig        afeprest_restraints_alchdual.in
+
+
+
+
